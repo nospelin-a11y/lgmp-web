@@ -1,0 +1,90 @@
+/* Páginas de episodio del podcast (/podcast/<slug>/). Las genera
+   scripts/podcast.mjs. Va encima de /legal.css (cabecera, pie y colores). */
+
+html{scroll-behavior:smooth}
+.art{max-width:760px;margin:0 auto;padding:44px 28px 0}
+.migas{font-size:13.5px;color:rgba(30,42,74,.55);margin:0 0 22px}
+.migas a{color:rgba(30,42,74,.65);text-decoration:none}
+.migas a:hover{color:#F0503C}
+.art .kicker{font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#F0503C;margin:0 0 14px}
+.art h1{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(28px,4.4vw,42px);line-height:1.15;margin:0}
+.art .meta{font-size:14.5px;color:rgba(30,42,74,.62);margin:16px 0 0}
+
+/* ---- Vídeo: miniatura que se cambia por el iframe al pulsar ---- */
+.reproductor{max-width:900px;margin:30px auto 0;padding:0 28px}
+.video{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:22px;overflow:hidden;
+       background:#182548;cursor:pointer;box-shadow:0 18px 44px rgba(30,42,74,.18)}
+.video img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.video:hover img{transform:scale(1.03)}
+.video .play{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:999px;background:#F0503C;
+             display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(240,80,60,.5);transition:transform .2s}
+.video:hover .play{transform:scale(1.08)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.escuchar{font-size:14px;color:rgba(30,42,74,.6);margin:14px 0 0;text-align:center}
+.escuchar a{font-weight:700}
+
+/* ---- Artículo ---- */
+.cuerpo{max-width:760px;margin:0 auto;padding:34px 28px 0;font-size:17px;line-height:1.75;color:rgba(30,42,74,.85)}
+.cuerpo h2{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(22px,2.8vw,26px);line-height:1.25;color:#1E2A4A;margin:42px 0 14px}
+.cuerpo h3{font-family:'Nunito',sans-serif;font-weight:800;font-size:18.5px;color:#1E2A4A;margin:26px 0 8px}
+.cuerpo p{margin:0 0 18px}
+.cuerpo ul,.cuerpo ol{margin:0 0 18px;padding-left:24px}
+.cuerpo li{margin-bottom:8px}
+.cuerpo strong{color:#1E2A4A}
+.cuerpo blockquote{margin:28px 0;padding:6px 0 6px 22px;border-left:4px solid #F0503C;
+                   font-family:'Nunito',sans-serif;font-weight:800;font-size:clamp(19px,2.4vw,22px);line-height:1.45;color:#1E2A4A}
+.claves{background:#ffffff;border:1px solid rgba(30,42,74,.08);border-radius:20px;padding:24px 28px 10px;margin:26px 0 8px}
+.claves .tit{font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#F0503C;margin:0 0 12px}
+.claves li{font-size:16px;line-height:1.6}
+
+/* Botón de minuto: salta a ese momento del vídeo */
+.t{font-family:'Nunito',sans-serif;font-weight:800;font-size:12.5px;color:#F0503C;background:rgba(240,80,60,.1);border:0;
+   border-radius:999px;padding:3px 10px;cursor:pointer;vertical-align:1px;margin-right:4px}
+.t:hover{background:#F0503C;color:#ffffff}
+.caps{list-style:none;padding:0;margin:0 0 18px}
+.caps li{font-size:16px;padding:7px 0;border-bottom:1px solid rgba(30,42,74,.07)}
+
+/* ---- Transcripción ---- */
+.transcripcion{max-width:760px;margin:34px auto 0;padding:0 28px}
+.transcripcion summary{cursor:pointer;list-style:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;color:#1E2A4A;
+  background:#ffffff;border:1px solid rgba(30,42,74,.1);border-radius:16px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center}
+.transcripcion summary::-webkit-details-marker{display:none}
+.transcripcion summary::after{content:'+';color:#F0503C;font-size:24px;line-height:1}
+.transcripcion[open] summary::after{content:'–'}
+.transcripcion .aviso{font-size:13.5px;color:rgba(30,42,74,.55);margin:18px 0}
+.transcripcion h3{font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;color:#1E2A4A;margin:28px 0 10px}
+.transcripcion p{font-size:15.5px;line-height:1.75;color:rgba(30,42,74,.8);margin:0 0 14px}
+
+/* ---- Hazte socio ---- */
+.socio{max-width:760px;margin:48px auto 0;padding:clamp(28px,4.5vw,40px);background:#1E2A4A;color:#ffffff;border-radius:24px;
+       box-sizing:border-box;width:calc(100% - 56px)}
+.socio .kicker{font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#F0503C;margin:0 0 10px}
+.socio h2{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 10px}
+.socio p{font-size:16px;line-height:1.65;color:rgba(255,255,255,.78);margin:0 0 22px}
+.apuntarse{background:#F0503C;color:#ffffff;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;padding:14px 32px;border-radius:999px;
+           box-shadow:0 8px 24px rgba(240,80,60,.4);transition:transform .2s;display:inline-block;text-decoration:none}
+.apuntarse:hover{transform:translateY(-3px);color:#ffffff}
+
+/* ---- Anterior / siguiente ---- */
+.otros{max-width:760px;margin:34px auto 0;padding:0 28px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.otros a{display:block;background:#ffffff;border:1px solid rgba(30,42,74,.08);border-radius:18px;padding:18px 20px;text-decoration:none;
+         font-family:'Nunito',sans-serif;font-weight:800;font-size:15.5px;line-height:1.35;color:#1E2A4A;transition:transform .25s,box-shadow .25s}
+.otros a:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(30,42,74,.12)}
+.otros a span{display:block;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:#F0503C;margin-bottom:6px}
+.otros .sig{text-align:right}
+.cierre{max-width:760px;margin:0 auto;padding:22px 28px 0}
+.volver{font-family:'Nunito',sans-serif;font-weight:700;font-size:15px}
+
+@media (max-width:640px){
+  .cab{padding:16px 0} .cab .cont{padding:0 20px} .cab img{height:40px}
+  .art{padding:30px 20px 0} .reproductor{padding:0 12px} .video{border-radius:16px}
+  .video .play{width:62px;height:62px;margin:-31px 0 0 -31px}
+  .cuerpo{padding:26px 20px 0;font-size:16px} .transcripcion,.otros,.cierre{padding-left:20px;padding-right:20px}
+  .socio{width:calc(100% - 40px)} .otros{grid-template-columns:1fr} .otros .sig{text-align:left}
+  footer .cont{padding:0 20px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .video img,.video .play,.apuntarse,.otros a{transition:none}
+  .video:hover img,.video:hover .play,.apuntarse:hover,.otros a:hover{transform:none}
+}

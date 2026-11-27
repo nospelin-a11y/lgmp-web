@@ -977,16 +977,20 @@ async function main() {
                  '/privacidad/', '/cookies/'];
   const PRIORIDAD = { '/':'1.0', '/hazte-socio/':'0.9',
                       '/actividades/':'0.8', '/podcast/':'0.8', '/socios/':'0.7', '/contacto/':'0.7' };
+  // Episodios del podcast: los escribe scripts/podcast.mjs, aquí solo se recogen.
+  const episodios = (await readdir(join(RAIZ, 'podcast'), { withFileTypes: true }))
+    .filter(d => d.isDirectory() && existsSync(join(RAIZ, 'podcast', d.name, 'index.html')))
+    .map(d => `/podcast/${d.name}/`).sort();
   const hoy = new Date().toISOString().slice(0, 10);
-  const url = r => `  <url>\n    <loc>${BASE}${r}</loc>\n    <lastmod>${hoy}</lastmod>\n    <priority>${PRIORIDAD[r] || (r.startsWith('/noticias/') || r.startsWith('/eventos/') ? '0.6' : '0.4')}</priority>\n  </url>`;
+  const url = r => `  <url>\n    <loc>${BASE}${r}</loc>\n    <lastmod>${hoy}</lastmod>\n    <priority>${PRIORIDAD[r] || (r.startsWith('/noticias/') || r.startsWith('/eventos/') || r.startsWith('/podcast/') ? '0.6' : '0.4')}</priority>\n  </url>`;
   await writeFile(join(RAIZ, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + FIJAS.concat(escritas).map(url).join('\n') + '\n</urlset>\n');
+    + FIJAS.concat(escritas, episodios).map(url).join('\n') + '\n</urlset>\n');
 
   console.log(`Páginas escritas: ${escritas.length}`);
   escritas.forEach(r => console.log('  +', r));
   borradas.forEach(r => console.log('  -', r, '(ya no está publicado)'));
-  console.log(`Sitemap: ${FIJAS.length + escritas.length} URLs`);
+  console.log(`Sitemap: ${FIJAS.length + escritas.length + episodios.length} URLs`);
 }
 
 main().catch(err => { console.error('ERROR:', err.message); process.exit(1); });
