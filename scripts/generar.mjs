@@ -205,7 +205,7 @@ function pagina({ tipo, titulo, descripcion, url, kicker, meta, cuerpo, imagen, 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${e(titulo)} · La Generación Mejor Preparada</title>
+<title>${e(/generaci[oó]n mejor preparada/i.test(titulo) ? titulo : titulo + ' · La Generación Mejor Preparada')}</title>
 <meta name="description" content="${e(descripcion)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow">
@@ -973,7 +973,7 @@ async function main() {
 
   // Sitemap
   const FIJAS = ['/', '/actividades/', '/socios/', '/podcast/', '/hazte-socio/', '/contacto/',
-                 '/alta-socio/', '/alta-entidad/', '/aviso-legal/',
+                 '/aviso-legal/',
                  '/privacidad/', '/cookies/'];
   const PRIORIDAD = { '/':'1.0', '/hazte-socio/':'0.9',
                       '/actividades/':'0.8', '/podcast/':'0.8', '/socios/':'0.7', '/contacto/':'0.7' };
