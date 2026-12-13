@@ -1,0 +1,50 @@
+# Quita de la web el descuento de bienvenida del 50 % cuando acaba.
+#
+# Los textos nuevos (precios de 15 € y 30 €, sin el aviso del descuento)
+# esperan en la rama `fin-descuento`. Este workflow la fusiona en main
+# a las 00:05 del 1 de enero (hora de Madrid), avisa a IndexNow y borra la
+# rama. Si la rama ya no existe, no hace nada, así que puede quedarse aquí.
+
+name: Fin del descuento de bienvenida
+
+on:
+  schedule:
+    - cron: '5 23 31 12 *'   # 23:05 UTC del 31 dic = 00:05 del 1 ene en Madrid
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generar-paginas
+  cancel-in-progress: false
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fusionar la rama fin-descuento
+        run: |
+          if ! git ls-remote --exit-code --heads origin fin-descuento > /dev/null; then
+            echo "No existe la rama fin-descuento: nada que hacer."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin fin-descuento
+          git merge --no-edit origin/fin-descuento
+          git push origin main
+          git push origin --delete fin-descuento
+          echo "FUSIONADO=1" >> "$GITHUB_ENV"
+
+      - name: Avisar a IndexNow
+        if: env.FUSIONADO == '1'
+        run: |
+          curl -s -o /dev/null -w "IndexNow %{http_code}\n" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -X POST https://api.indexnow.org/indexnow \
+            -d '{"host":"lageneracionmejorpreparada.com","key":"02d0ad66a4015c4925a36f6f2c6f46f3ac5fd6b894ea3f2299a9877c1dcb5d9d","keyLocation":"https://lageneracionmejorpreparada.com/02d0ad66a4015c4925a36f6f2c6f46f3ac5fd6b894ea3f2299a9877c1dcb5d9d.txt","urlList":["https://lageneracionmejorpreparada.com/hazte-socio/","https://lageneracionmejorpreparada.com/llms.txt"]}'

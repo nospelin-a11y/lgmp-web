@@ -348,9 +348,12 @@ type Preparado = {
   acuse?: { para: string; nombre: string };   // correo de "hemos recibido tu solicitud"
 };
 
-const TRAMOS: Record<string, string> = {
-  menor30: 'Menor de 30 años · 7,50 € al año',
-  mayor30: '30 años o más · 15 € al año',
+// Hasta FIN_DESCUENTO las altas tienen un 50 % de descuento (igual que en panel-acciones).
+const FIN_DESCUENTO = '2026-12-31';
+const conDescuento = () => new Date().toISOString().slice(0, 10) <= FIN_DESCUENTO;
+const TRAMOS: Record<string, () => string> = {
+  menor30: () => `Menor de 30 años · ${conDescuento() ? '7,50' : '15'} € al año`,
+  mayor30: () => `30 años o más · ${conDescuento() ? '15' : '30'} € al año`,
 };
 
 const COLABORACIONES = [
@@ -476,7 +479,7 @@ function preparar(tipo: string, d: Record<string, unknown>): Preparado {
         ['Teléfono', telefono],
         ['Municipio', municipio],
         ['Fecha de nacimiento', `${nacimiento.split('-').reverse().join('/')} (${anios} años)`],
-        ['Cuota', TRAMOS[tramo]],
+        ['Cuota', TRAMOS[tramo]?.() ?? ''],
         ...((tramo === 'menor30') !== (anios < 30)
           ? [['⚠️ Revisar cuota', 'La edad no cuadra con el tramo elegido.'] as [string, string]] : []),
         ['Situación', situacion],

@@ -75,16 +75,29 @@ html{scroll-behavior:smooth}
 .cierre{max-width:760px;margin:0 auto;padding:22px 28px 0}
 .volver{font-family:'Nunito',sans-serif;font-weight:700;font-size:15px}
 
+
+/* ---- Te puede interesar ---- */
+.parecidos{max-width:760px;margin:48px auto 0;padding:0 28px}
+.parecidos h2{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(22px,2.8vw,26px);color:#1E2A4A;margin:0 0 18px}
+.parecidos .rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.parecidos a{display:block;background:#ffffff;border:1px solid rgba(30,42,74,.08);border-radius:18px;overflow:hidden;text-decoration:none;
+             padding:0 0 16px;transition:transform .25s,box-shadow .25s}
+.parecidos a:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(30,42,74,.12)}
+.parecidos img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:12px}
+.parecidos span{display:block;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#F0503C;margin:0 16px 6px}
+.parecidos strong{display:block;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;line-height:1.35;color:#1E2A4A;margin:0 16px}
+
 @media (max-width:640px){
   .cab{padding:16px 0} .cab .cont{padding:0 20px} .cab img{height:40px}
   .art{padding:30px 20px 0} .reproductor{padding:0 12px} .video{border-radius:16px}
   .video .play{width:62px;height:62px;margin:-31px 0 0 -31px}
   .cuerpo{padding:26px 20px 0;font-size:16px} .transcripcion,.otros,.cierre{padding-left:20px;padding-right:20px}
+  .parecidos{padding:0 20px} .parecidos .rejilla{grid-template-columns:1fr}
   .socio{width:calc(100% - 40px)} .otros{grid-template-columns:1fr} .otros .sig{text-align:left}
   footer .cont{padding:0 20px}
 }
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
-  .video img,.video .play,.apuntarse,.otros a{transition:none}
-  .video:hover img,.video:hover .play,.apuntarse:hover,.otros a:hover{transform:none}
+  .video img,.video .play,.apuntarse,.otros a,.parecidos a{transition:none}
+  .video:hover img,.video:hover .play,.apuntarse:hover,.otros a:hover,.parecidos a:hover{transform:none}
 }

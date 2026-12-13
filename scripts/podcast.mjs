@@ -16,6 +16,7 @@
    Escribe:
      /podcast/<slug>/index.html
      /podcast/index.html          (listado, entre las marcas LGMP:EPISODIOS)
+     /index.html                  (los 3 últimos, entre las marcas LGMP:PODCAST)
 
    El sitemap lo hace generar.mjs, que recoge las carpetas de /podcast/.
 
@@ -89,9 +90,36 @@ function capitulos(yt) {
 }
 
 /* ---------------------------------------------------------------------
+   Episodios relacionados: los que comparten más palabras con este en el
+   slug, el título y la descripción. Sirven de enlaces internos para que
+   Google rastree e indexe los episodios, y para que la gente siga leyendo.
+   --------------------------------------------------------------------- */
+const VACIAS = new Set(('como para pero sobre desde hasta entre cuando donde porque mucho muchos todos todas este esta estos estas ' +
+  'tiene tienen hacer hace sido puede pueden episodio podcast generacion mejor preparada juanfran cuenta cuentan nuestro nuestra ' +
+  'trabajo trabajar despues antes otros otras cosas gente joven jovenes murcia').split(' '));
+const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const palabras = ({ ep }) => new Set(sinTildes([ep.slug.replace(/-/g, ' '), ep.titulo, ep.descripcion].join(' '))
+  .match(/[a-z0-9ñ]{4,}/g)?.filter(w => !VACIAS.has(w)) || []);
+
+function relacionados(lista, i, cuantos = 3) {
+  const mias = palabras(lista[i]);
+  const vecinos = new Set([i - 1, i, i + 1]);
+  return lista
+    .map((x, j) => ({ x, j, n: [...palabras(x)].filter(w => mias.has(w)).length }))
+    .filter(o => !vecinos.has(o.j))
+    .sort((a, b) => b.n - a.n || b.j - a.j)
+    .slice(0, cuantos).map(o => o.x);
+}
+
+function tarjetaMini({ ep, yt }) {
+  return `<a href="/podcast/${ep.slug}/"><img src="https://i.ytimg.com/vi/${yt.id}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180">` +
+         `<span>${ep.numero ? 'Episodio ' + ep.numero : 'Especial'} · ${minutos(yt.duration)} min</span><strong>${e(ep.titulo)}</strong></a>`;
+}
+
+/* ---------------------------------------------------------------------
    Página de un episodio
    --------------------------------------------------------------------- */
-function pagina(ep, yt, anterior, siguiente) {
+function pagina(ep, yt, anterior, siguiente, parecidos = []) {
   const url = `${BASE}/podcast/${ep.slug}/`;
   const caps = (yt.chapters || []).filter(c => c.title);
   const video = {
@@ -210,6 +238,11 @@ function pagina(ep, yt, anterior, siguiente) {
       <a class="apuntarse" href="/hazte-socio/">Hazte socio</a>
     </aside>
 
+    ${parecidos.length ? `<section class="parecidos" aria-label="Episodios relacionados">
+      <h2>Te puede interesar</h2>
+      <div class="rejilla">${parecidos.map(tarjetaMini).join('')}</div>
+    </section>` : ''}
+
     <nav class="otros" aria-label="Más episodios">
       ${anterior ? `<a href="/podcast/${anterior.ep.slug}/"><span>← Episodio anterior</span>${e(anterior.ep.titulo)}</a>` : '<span></span>'}
       ${siguiente ? `<a class="sig" href="/podcast/${siguiente.ep.slug}/"><span>Siguiente episodio →</span>${e(siguiente.ep.titulo)}</a>` : '<span></span>'}
@@ -265,7 +298,7 @@ async function main() {
     const { ep, yt } = lista[i];
     const dir = join(RAIZ, 'podcast', ep.slug);
     await mkdir(dir, { recursive: true });
-    await writeFile(join(dir, 'index.html'), pagina(ep, yt, lista[i-1], lista[i+1]));
+    await writeFile(join(dir, 'index.html'), pagina(ep, yt, lista[i-1], lista[i+1], relacionados(lista, i)));
     console.log('  + /podcast/' + ep.slug + '/');
   }
 
@@ -277,6 +310,15 @@ async function main() {
   if (a < 0 || b < 0) throw new Error('Faltan las marcas LGMP:EPISODIOS en podcast/index.html');
   const tarjetas = [...lista].reverse().map(tarjeta).join('') + '\n      ';
   await writeFile(ruta, html.slice(0, a + ini.length) + tarjetas + html.slice(b));
+  // Portada: los tres últimos episodios
+  const rutaPortada = join(RAIZ, 'index.html');
+  const portada = await readFile(rutaPortada, 'utf8');
+  const pi = '<!--LGMP:PODCAST:INICIO-->', pf = '<!--LGMP:PODCAST:FIN-->';
+  const x = portada.indexOf(pi), y = portada.indexOf(pf);
+  if (x < 0 || y < 0) throw new Error('Faltan las marcas LGMP:PODCAST en index.html');
+  await writeFile(rutaPortada, portada.slice(0, x + pi.length)
+    + [...lista].reverse().slice(0, 3).map(tarjeta).join('') + '\n      ' + portada.slice(y));
+
   console.log(`Episodios publicados: ${lista.length}`);
 }
 
