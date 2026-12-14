@@ -142,7 +142,10 @@ function pagina(ep, yt, anterior, siguiente, parecidos = []) {
       inLanguage:'es-ES', partOfSeries: SERIE, publisher: ORGANIZACION,
       timeRequired: durIso(yt.duration), associatedMedia: { '@id': url + '#video' },
       ...(ep.invitado ? { actor: { '@type':'Person', name: ep.invitado.nombre,
-                                   ...(ep.invitado.rol ? { jobTitle: ep.invitado.rol } : {}) } } : {}),
+                                   ...(ep.invitado.rol ? { jobTitle: ep.invitado.rol } : {}),
+                                   ...(ep.invitado.url ? { sameAs: ep.invitado.url } : {}) } } : {}),
+      // "menciona": organizaciones de las que se habla (escuela, empresa del invitado…)
+      ...(ep.menciona?.length ? { mentions: ep.menciona.map(m => ({ '@type':'Organization', name: m.nombre, url: m.url })) } : {}),
       image: miniatura(yt.id) },
     video,
     { '@type':'BreadcrumbList', itemListElement: [

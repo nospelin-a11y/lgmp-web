@@ -15,6 +15,7 @@ MODELO OBLIGATORIO: lee antes scripts\podcast\kLXebx2rI4k.json y sigue su estruc
 - "seo_titulo": <title>, máx. 62 caracteres, termina en " | LGMP".
 - "descripcion": meta description de 140-158 caracteres, con el invitado y lo que se aprende.
 - "invitado": {"nombre", "rol" breve en minúscula}. Varios: nombres juntos.
+- Opcionales: "invitado.url" (LinkedIn o web del invitado, va al JSON-LD como sameAs) y "menciona": [{"nombre","url"}] con las organizaciones de las que se habla (van como mentions). Enlaces en el texto con [texto](url).
 - "entradilla": 2 párrafos markdown (negritas con **).
 - "claves": 4-6 frases cortas con lo más útil y concreto.
 - "cuerpo": markdown con 5-9 secciones "## " cuyos títulos sean preguntas o frases que la gente busca (p. ej. "## ¿Cuánto cobra un notario?"). Párrafos cortos, listas "- " cuando ayuden. 900-1400 palabras. Solo: ## / ###, párrafos, listas -, **negrita**, *cursiva*. Sin HTML ni tablas.
