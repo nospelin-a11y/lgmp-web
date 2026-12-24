@@ -230,6 +230,8 @@ function pagina({ tipo, titulo, descripcion, url, kicker, meta, cuerpo, imagen, 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/carrusel.css">
+<script defer src="/carrusel.js"></script>
 <style>
   .art{max-width:760px;margin:0 auto;padding:56px 28px 0}
   .art .kicker{font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;letter-spacing:.14em;
@@ -332,14 +334,17 @@ function pagina({ tipo, titulo, descripcion, url, kicker, meta, cuerpo, imagen, 
   .apunte .exito h2{margin-bottom:12px}
   .apunte .exito p{font-size:16.5px;line-height:1.65;color:rgba(30,42,74,.75);margin:0 auto;max-width:440px}
   .oculto{display:none !important}
+  @media (max-width:760px){
+    .media.apaisadas .fila{grid-template-columns:1fr} .media.apaisadas .fila .fotos{display:none}
+    .media .fotos a.solo-carrusel img{object-position:50% 30%}
+  }
   @media (max-width:640px){
     .apunte .fila{grid-template-columns:1fr;gap:0;margin-bottom:0} .apunte .fila .campo{margin-bottom:16px}
     .cab{padding:16px 0} .cab .cont{padding:0 20px} .cab img{height:40px}
     .art{padding:36px 20px 0} .cuerpo{padding:20px 20px 0;font-size:16px} .cierre{padding:14px 20px 0}
     /* El vídeo es vertical: a lo ancho del móvil empuja las fotos fuera de la vista. */
     .media{padding:0 20px} .media .fila{grid-template-columns:1fr;gap:14px}
-    .media.apaisadas .fila{grid-template-columns:1fr} .media.apaisadas .fila .fotos a{aspect-ratio:3/4;height:auto}
-    .media.apaisadas .resto{gap:10px}
+    .media .fila>div{min-width:0}
     .charlas{padding:0 20px}
     .media video{max-width:300px;margin:0 auto}
     .cuerpo h2{font-size:21px;margin-top:30px} .cuerpo h3{font-size:17.5px}
@@ -729,14 +734,19 @@ function bloqueCharlas(charlas) {
 function medios({ video, cartel, fotos, charlas = [], apaisadas }, titulo) {
   if (!video && !fotos.length) return bloqueCharlas(charlas);
   const separadas = apaisadas && video && fotos.length > 1;
-  const rejilla = (lista, desde, clase = 'fotos') => lista.length
-    ? `<div class="${clase}">${lista.map((f, j) => [f, j + desde]).map(([f, i]) => `
-          <a href="${e(f)}" target="_blank" rel="noopener" aria-label="Foto ${i + 1} del evento, a tamaño completo">
+  // Con fotos apaisadas la primera va junto al vídeo; en móvil esa se oculta y
+  // se repite al principio del carrusel, para que estén todas en el mismo sitio.
+  const rejilla = (lista, clase) => lista.length
+    ? `<div class="${clase}">${lista.map(([f, i]) => `
+          <a${separadas && i === 0 && clase.includes('carrusel') ? ' class="solo-carrusel"' : ''} href="${e(f)}" target="_blank" rel="noopener" aria-label="Foto ${i + 1} del evento, a tamaño completo">
             <img src="${e(f)}" alt="${e(titulo)} · foto ${i + 1}" decoding="async"${i < 2 ? '' : ' loading="lazy"'}>
           </a>`).join('')}
         </div>` : '';
-  const galeriaFotos = rejilla(separadas ? fotos.slice(0, 1) : fotos, 0);
-  const resto = separadas ? rejilla(fotos.slice(1), 1, 'fotos resto') : '';
+  const todas = fotos.map((f, i) => [f, i]);
+  const carrusel = clase => puntos(fotos.length, 'la foto') + rejilla(todas, clase + ' carrusel');
+  const galeriaFotos = separadas ? rejilla(todas.slice(0, 1), 'fotos')
+    : video ? `<div>${carrusel('fotos')}</div>` : carrusel('fotos');
+  const resto = separadas ? carrusel('fotos resto') : '';
 
   const reproductor = video
     ? `<video controls preload="none" playsinline${cartel ? ` poster="${e(cartel)}"` : ''}>
@@ -754,6 +764,10 @@ function medios({ video, cartel, fotos, charlas = [], apaisadas }, titulo) {
       <p class="pie">Fotos y vídeo del evento. Pulsa una foto para verla a tamaño completo.</p>
     </section>`;
 }
+
+/* Puntitos del carrusel de móvil: van justo antes de su `.carrusel`. */
+const puntos = (n, que, color = '#1E2A4A') => n < 2 ? '' : `<div class="puntos" style="color:${color}">${Array.from({ length: n }, (_, i) =>
+  `<button type="button" aria-label="Ver ${que} ${i + 1} de ${n}"${i ? '' : ' class="activo" aria-current="true"'}></button>`).join('')}</div>`;
 
 /* ---------------------------------------------------------------------
    Tarjeta del proximo evento en la portada
@@ -856,7 +870,8 @@ async function tarjetasHechos(eventos, siguiente) {
             <h2 style="font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(28px,4vw,44px);line-height:1.1;color:#ffffff;margin:0">Eventos de ${anio}</h2>
             <a href="/actividades/" style="color:rgba(255,255,255,.8);font-family:'Nunito',sans-serif;font-weight:700;font-size:15.5px" style-hover="color:#ffffff">Todas las actividades \u2192</a>
           </div>
-          <div class="lg-hechos" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px">${tarjetas.join('')}
+          ${puntos(tarjetas.length, 'el evento', '#fff')}
+          <div class="lg-hechos carrusel" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px">${tarjetas.join('')}
           </div>
         </div>`;
 }
@@ -1010,7 +1025,11 @@ async function main() {
   const act = join(RAIZ, 'actividades', 'index.html');
   let html = await readFile(act, 'utf8');
   html = entreMarcas(html, 'EVENTOS',
-    eventos.length ? eventos.map(tarjetaEvento).join('') + '\n      '
+    eventos.length ? `
+        ${puntos(eventos.length, 'el evento')}
+        <div class="carrusel" style="display:flex;flex-direction:column;gap:18px">${eventos.map(tarjetaEvento).join('')}
+        </div>
+      `
                    : '\n        <p style="font-size:16px;color:rgba(30,42,74,.7);margin:0">Estamos preparando las próximas actividades. Te las contamos en cuanto haya fecha.</p>\n      ');
   html = entreMarcas(html, 'NOTICIAS', seccionNoticias(noticias));
   await writeFile(act, html);

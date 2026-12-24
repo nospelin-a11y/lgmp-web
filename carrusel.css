@@ -1,0 +1,19 @@
+/* Carrusel lateral con puntitos, solo en móvil (lo usan la portada, /actividades/
+   y las páginas de evento). En pantallas grandes no cambia nada.
+   Los puntos van justo antes de su .carrusel; los mueve /carrusel.js. */
+.puntos,.solo-carrusel{display:none !important}
+@media (max-width:760px){
+  .solo-carrusel{display:block !important}
+  .puntos{display:flex !important;justify-content:center;gap:2px;margin:0 0 12px}
+  .puntos button{appearance:none;background:none;border:0;padding:0;width:24px;height:24px;cursor:pointer;
+                 display:flex;align-items:center;justify-content:center;color:inherit}
+  .puntos button::before{content:"";width:8px;height:8px;border-radius:999px;background:currentColor;opacity:.3;
+                         transition:width .2s,opacity .2s,background .2s}
+  .puntos button.activo::before{width:20px;opacity:1;background:#F0503C}
+  .carrusel{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;gap:14px !important;
+            overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+            -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .carrusel::-webkit-scrollbar{display:none}
+  .carrusel>*{flex:0 0 88% !important;min-width:0;box-sizing:border-box;scroll-snap-align:center}
+}
+@media (prefers-reduced-motion: reduce){.puntos button::before{transition:none}}

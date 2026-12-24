@@ -26,6 +26,8 @@
 <meta name="theme-color" content="#1E2A4A">
 
 <script src="/support.js"></script>
+<link rel="stylesheet" href="/carrusel.css">
+<script defer src="/carrusel.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NGO","@id":"https://lageneracionmejorpreparada.com/#organizacion","name":"Asociación La Generación Mejor Preparada","alternateName":"LGMP","url":"https://lageneracionmejorpreparada.com/","logo":"https://lageneracionmejorpreparada.com/assets/logo-light.webp","image":"https://lageneracionmejorpreparada.com/assets/og.jpg","email":"hola@lageneracionmejorpreparada.com","taxID":"G88948880","foundingDate":"2026-06-21","nonprofitStatus":"NonprofitANBI","description":"Asociación sin ánimo de lucro de la Región de Murcia que acompaña a los jóvenes en el salto de la universidad al mundo laboral.","address":{"@type":"PostalAddress","streetAddress":"Avenida Región de Murcia 89, Guadalupe","addressLocality":"Murcia","postalCode":"30107","addressRegion":"Región de Murcia","addressCountry":"ES"},"areaServed":{"@type":"AdministrativeArea","name":"Región de Murcia"},"sameAs":["https://open.spotify.com/show/71loMrrju6KJBK8F6sTqEg","https://www.youtube.com/@LaGeneracionMejorPreparada","https://www.instagram.com/lageneracionmejorpreparada/","https://www.tiktok.com/@lageneracionpodcast"]}]}</script>
 </head>
 <body>
@@ -136,6 +138,8 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:18px">
         <!--LGMP:EVENTOS:INICIO-->
+        <div class="puntos" style="color:#1E2A4A"><button type="button" aria-label="Ver el evento 1 de 4" class="activo" aria-current="true"></button><button type="button" aria-label="Ver el evento 2 de 4"></button><button type="button" aria-label="Ver el evento 3 de 4"></button><button type="button" aria-label="Ver el evento 4 de 4"></button></div>
+        <div class="carrusel" style="display:flex;flex-direction:column;gap:18px">
         <a href="/eventos/reunion-de-navidad/" data-reveal="true" style="background:#ffffff;border:1px solid rgba(30,42,74,.07);border-radius:20px;padding:28px 32px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;transition:transform .25s,box-shadow .25s;color:#1E2A4A" style-hover="transform:translateY(-4px);box-shadow:0 16px 34px rgba(30,42,74,.12);color:#1E2A4A">
           <div style="flex:none;width:84px;height:84px;border-radius:16px;background:rgba(30,42,74,.55);color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Nunito',sans-serif">
             <span style="font-weight:900;font-size:28px;line-height:1">23</span>
@@ -180,6 +184,7 @@
           </div>
           <span style="flex:none;background:#1E2A4A;color:#ffffff;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;padding:12px 24px;border-radius:999px;box-shadow:0 6px 18px rgba(30,42,74,.25)">Ver cómo fue</span>
         </a>
+        </div>
       <!--LGMP:EVENTOS:FIN-->
       </div>
     </div>

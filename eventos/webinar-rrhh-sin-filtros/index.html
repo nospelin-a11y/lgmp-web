@@ -28,6 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/legal.css">
+<link rel="stylesheet" href="/carrusel.css">
+<script defer src="/carrusel.js"></script>
 <style>
   .art{max-width:760px;margin:0 auto;padding:56px 28px 0}
   .art .kicker{font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;letter-spacing:.14em;
@@ -130,14 +132,17 @@
   .apunte .exito h2{margin-bottom:12px}
   .apunte .exito p{font-size:16.5px;line-height:1.65;color:rgba(30,42,74,.75);margin:0 auto;max-width:440px}
   .oculto{display:none !important}
+  @media (max-width:760px){
+    .media.apaisadas .fila{grid-template-columns:1fr} .media.apaisadas .fila .fotos{display:none}
+    .media .fotos a.solo-carrusel img{object-position:50% 30%}
+  }
   @media (max-width:640px){
     .apunte .fila{grid-template-columns:1fr;gap:0;margin-bottom:0} .apunte .fila .campo{margin-bottom:16px}
     .cab{padding:16px 0} .cab .cont{padding:0 20px} .cab img{height:40px}
     .art{padding:36px 20px 0} .cuerpo{padding:20px 20px 0;font-size:16px} .cierre{padding:14px 20px 0}
     /* El vídeo es vertical: a lo ancho del móvil empuja las fotos fuera de la vista. */
     .media{padding:0 20px} .media .fila{grid-template-columns:1fr;gap:14px}
-    .media.apaisadas .fila{grid-template-columns:1fr} .media.apaisadas .fila .fotos a{aspect-ratio:3/4;height:auto}
-    .media.apaisadas .resto{gap:10px}
+    .media .fila>div{min-width:0}
     .charlas{padding:0 20px}
     .media video{max-width:300px;margin:0 auto}
     .cuerpo h2{font-size:21px;margin-top:30px} .cuerpo h3{font-size:17.5px}
