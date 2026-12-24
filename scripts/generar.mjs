@@ -808,7 +808,7 @@ function tarjetaPortada(ev) {
     : `<a href="${ev.url_inscripcion ? e(ev.url_inscripcion) : ruta + '#apuntarme'}" style="background:#F0503C;color:#ffffff;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;padding:16px 44px;border-radius:999px;box-shadow:0 8px 24px rgba(240,80,60,.4);transition:transform .2s" style-hover="color:#ffffff;transform:translateY(-3px)">Ap\u00fantate</a>`;
 
   const secundario = ev.aviso_inscripcion
-    ? `<a href="/actividades/" style="color:rgba(255,255,255,.8);font-family:'Nunito',sans-serif;font-weight:700;font-size:15.5px" style-hover="color:#ffffff">Todas las actividades \u2192</a>`
+    ? ''
     : `<a href="${ruta}" style="color:rgba(255,255,255,.8);font-family:'Nunito',sans-serif;font-weight:700;font-size:15.5px" style-hover="color:#ffffff">Ver el programa \u2192</a>`;
 
   const cartel = ev.cartel_url ? `
@@ -868,7 +868,6 @@ async function tarjetasHechos(eventos, siguiente) {
         <div style="position:relative;text-align:left${siguiente ? ';margin-top:clamp(48px,6vw,72px);padding-top:clamp(40px,5vw,56px);border-top:1px solid rgba(255,255,255,.14)' : ''}">
           <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px 24px;flex-wrap:wrap;margin-bottom:32px">
             <h2 style="font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(28px,4vw,44px);line-height:1.1;color:#ffffff;margin:0">Eventos de ${anio}</h2>
-            <a href="/actividades/" style="color:rgba(255,255,255,.8);font-family:'Nunito',sans-serif;font-weight:700;font-size:15.5px" style-hover="color:#ffffff">Todas las actividades \u2192</a>
           </div>
           ${puntos(tarjetas.length, 'el evento', '#fff')}
           <div class="lg-hechos carrusel" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px">${tarjetas.join('')}
