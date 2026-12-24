@@ -258,6 +258,13 @@ function pagina({ tipo, titulo, descripcion, url, kicker, meta, cuerpo, imagen, 
   .media .fotos a{display:block;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:#E6EAF2}
   .media .fotos img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
   .media .fotos a:hover img{transform:scale(1.05)}
+  /* Fotos apaisadas ("apaisadas": true en ficha.json): la primera, vertical,
+     va junto al vídeo y el resto debajo sin recortarlas. */
+  .media.apaisadas .fila{grid-template-columns:minmax(0,290px) minmax(0,1fr);align-items:stretch}
+  .media.apaisadas .fila .fotos{grid-template-columns:1fr}
+  .media.apaisadas .fila .fotos a{aspect-ratio:auto;height:100%}
+  .media.apaisadas .resto{margin-top:16px}
+  .media.apaisadas .resto a{aspect-ratio:4/3}
   .media .pie{font-size:13.5px;line-height:1.5;color:rgba(30,42,74,.6);margin:14px 0 0}
   .charlas{max-width:760px;margin:34px auto 0;padding:0 28px}
   .charlas h2{font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(22px,3vw,27px);margin:0 0 6px}
@@ -331,6 +338,8 @@ function pagina({ tipo, titulo, descripcion, url, kicker, meta, cuerpo, imagen, 
     .art{padding:36px 20px 0} .cuerpo{padding:20px 20px 0;font-size:16px} .cierre{padding:14px 20px 0}
     /* El vídeo es vertical: a lo ancho del móvil empuja las fotos fuera de la vista. */
     .media{padding:0 20px} .media .fila{grid-template-columns:1fr;gap:14px}
+    .media.apaisadas .fila{grid-template-columns:1fr} .media.apaisadas .fila .fotos a{aspect-ratio:3/4;height:auto}
+    .media.apaisadas .resto{gap:10px}
     .charlas{padding:0 20px}
     .media video{max-width:300px;margin:0 auto}
     .cuerpo h2{font-size:21px;margin-top:30px} .cuerpo h3{font-size:17.5px}
@@ -656,12 +665,20 @@ ${camposOnline}` : camposPresencial}
      resumen.mp4   el vídeo (opcional)
      resumen.jpg   su primer fotograma, para que no salga un hueco negro
      foto-01.webp  las fotos, por orden de nombre
+     ficha.json    datos para la tarjeta de la portada (opcional):
+                   { "miniatura": "foto-02.webp", "texto": "…",
+                     "asistentes": "Más de 60 asistentes", "apaisadas": true }
 
    El generador lee la carpeta en cada pasada, así que el día que la junta
    suba fotos de otro evento aparecen solas.
    --------------------------------------------------------------------- */
 
 const IMAGENES = /\.(webp|jpe?g|png)$/i;
+
+async function leerFicha(slug) {
+  const ruta = join(RAIZ, 'assets', 'eventos', slug, 'ficha.json');
+  return existsSync(ruta) ? JSON.parse(await readFile(ruta, 'utf8')) : {};
+}
 
 async function leerGaleria(slug) {
   const carpeta = join(RAIZ, 'assets', 'eventos', slug);
@@ -683,6 +700,7 @@ async function leerGaleria(slug) {
   if (!fotos.length && !video && !charlas.length) return null;
   return {
     charlas,
+    apaisadas: !!(await leerFicha(slug)).apaisadas,
     video:  video ? base + 'resumen.mp4' : null,
     cartel: archivos.includes('resumen.jpg') ? base + 'resumen.jpg' : null,
     fotos:  fotos.map(f => base + f),
@@ -708,14 +726,17 @@ function bloqueCharlas(charlas) {
     </section>`;
 }
 
-function medios({ video, cartel, fotos, charlas = [] }, titulo) {
+function medios({ video, cartel, fotos, charlas = [], apaisadas }, titulo) {
   if (!video && !fotos.length) return bloqueCharlas(charlas);
-  const galeriaFotos = fotos.length
-    ? `<div class="fotos">${fotos.map((f, i) => `
+  const separadas = apaisadas && video && fotos.length > 1;
+  const rejilla = (lista, desde, clase = 'fotos') => lista.length
+    ? `<div class="${clase}">${lista.map((f, j) => [f, j + desde]).map(([f, i]) => `
           <a href="${e(f)}" target="_blank" rel="noopener" aria-label="Foto ${i + 1} del evento, a tamaño completo">
             <img src="${e(f)}" alt="${e(titulo)} · foto ${i + 1}" decoding="async"${i < 2 ? '' : ' loading="lazy"'}>
           </a>`).join('')}
         </div>` : '';
+  const galeriaFotos = rejilla(separadas ? fotos.slice(0, 1) : fotos, 0);
+  const resto = separadas ? rejilla(fotos.slice(1), 1, 'fotos resto') : '';
 
   const reproductor = video
     ? `<video controls preload="none" playsinline${cartel ? ` poster="${e(cartel)}"` : ''}>
@@ -728,8 +749,8 @@ function medios({ video, cartel, fotos, charlas = [] }, titulo) {
     : reproductor + galeriaFotos;
 
   return bloqueCharlas(charlas) + `
-    <section class="media">
-      ${dentro}
+    <section class="media${separadas ? ' apaisadas' : ''}">
+      ${dentro}${resto}
       <p class="pie">Fotos y vídeo del evento. Pulsa una foto para verla a tamaño completo.</p>
     </section>`;
 }
@@ -796,6 +817,48 @@ function tarjetaPortada(ev) {
           </div>
         </div>
       `;
+}
+
+/* ---------------------------------------------------------------------
+   Eventos ya celebrados en la portada, del más reciente al más antiguo.
+
+   Salen los del último año con eventos celebrados. La foto, el texto y los
+   asistentes vienen de assets/eventos/<slug>/ficha.json. Si falta algo se
+   usa lo que haya en el evento, y sin cifra de asistentes no se pone nada.
+   --------------------------------------------------------------------- */
+
+async function tarjetasHechos(eventos, siguiente) {
+  const hechos = eventos.filter(x => x.slug && String(x.fecha) < HOY)
+    .sort((a, b) => a.fecha < b.fecha ? 1 : -1);
+  if (!hechos.length) return '';
+  const anio = partes(hechos[0].fecha).anio;
+  const tarjetas = [];
+  for (const ev of hechos.filter(x => partes(x.fecha).anio === anio)) {
+    const ficha = await leerFicha(ev.slug);
+    const galeria = await leerGaleria(ev.slug);
+    const foto = ficha.miniatura ? `/assets/eventos/${ev.slug}/${ficha.miniatura}`
+      : galeria?.fotos[0] || ev.imagen_url || '/assets/og.jpg';
+    const mes = partes(ev.fecha).mesLargo;
+    tarjetas.push(`
+            <a href="/eventos/${e(ev.slug)}/" style="display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ffffff;transition:transform .25s,background .25s" style-hover="transform:translateY(-6px);background:rgba(255,255,255,.1);color:#ffffff">
+              <img src="${e(foto)}" alt="${e(ev.titulo)}" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block">
+              <div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px;flex:1">
+                <p style="font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#F0503C;margin:0">${mes}</p>
+                <h3 style="font-family:'Nunito',sans-serif;font-weight:800;font-size:20px;line-height:1.25;color:#ffffff;margin:0">${e(ficha.titulo || ev.titulo)}</h3>
+                <p style="font-size:15px;line-height:1.6;color:rgba(255,255,255,.75);margin:0">${e(ficha.texto || ev.lugar || '')}</p>${ficha.asistentes ? `
+                <p style="font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#ffffff;margin:auto 0 0;padding-top:6px">${e(ficha.asistentes)}</p>` : ''}
+              </div>
+            </a>`);
+  }
+  return `
+        <div style="position:relative;text-align:left${siguiente ? ';margin-top:clamp(48px,6vw,72px);padding-top:clamp(40px,5vw,56px);border-top:1px solid rgba(255,255,255,.14)' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px 24px;flex-wrap:wrap;margin-bottom:32px">
+            <h2 style="font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(28px,4vw,44px);line-height:1.1;color:#ffffff;margin:0">Eventos de ${anio}</h2>
+            <a href="/actividades/" style="color:rgba(255,255,255,.8);font-family:'Nunito',sans-serif;font-weight:700;font-size:15.5px" style-hover="color:#ffffff">Todas las actividades \u2192</a>
+          </div>
+          <div class="lg-hechos" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px">${tarjetas.join('')}
+          </div>
+        </div>`;
 }
 
 /* ---------------------------------------------------------------------
@@ -952,11 +1015,13 @@ async function main() {
   html = entreMarcas(html, 'NOTICIAS', seccionNoticias(noticias));
   await writeFile(act, html);
 
-  // Tarjeta del pr\u00f3ximo evento en la portada
+  // Portada: próximo evento (si lo hay) y tarjetas de los ya celebrados
   const portada = join(RAIZ, 'index.html');
   const siguiente = proximoEvento(eventos);
+  const hechos = await tarjetasHechos(eventos, siguiente);
   await writeFile(portada,
-    entreMarcas(await readFile(portada, 'utf8'), 'PORTADA', tarjetaPortada(siguiente)));
+    entreMarcas(await readFile(portada, 'utf8'), 'PORTADA',
+      (siguiente || !hechos ? tarjetaPortada(siguiente) : '') + hechos));
   console.log(`Portada: ${siguiente ? siguiente.titulo + ' (' + siguiente.fecha + ')' : 'sin evento'}`);
 
   // Página de socios. Si la consulta viniera vacía (fallo o nadie marcado),

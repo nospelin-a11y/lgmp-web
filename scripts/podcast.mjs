@@ -16,7 +16,6 @@
    Escribe:
      /podcast/<slug>/index.html
      /podcast/index.html          (listado, entre las marcas LGMP:EPISODIOS)
-     /index.html                  (los 3 últimos, entre las marcas LGMP:PODCAST)
 
    El sitemap lo hace generar.mjs, que recoge las carpetas de /podcast/.
 
@@ -313,15 +312,6 @@ async function main() {
   if (a < 0 || b < 0) throw new Error('Faltan las marcas LGMP:EPISODIOS en podcast/index.html');
   const tarjetas = [...lista].reverse().map(tarjeta).join('') + '\n      ';
   await writeFile(ruta, html.slice(0, a + ini.length) + tarjetas + html.slice(b));
-  // Portada: los tres últimos episodios
-  const rutaPortada = join(RAIZ, 'index.html');
-  const portada = await readFile(rutaPortada, 'utf8');
-  const pi = '<!--LGMP:PODCAST:INICIO-->', pf = '<!--LGMP:PODCAST:FIN-->';
-  const x = portada.indexOf(pi), y = portada.indexOf(pf);
-  if (x < 0 || y < 0) throw new Error('Faltan las marcas LGMP:PODCAST en index.html');
-  await writeFile(rutaPortada, portada.slice(0, x + pi.length)
-    + [...lista].reverse().slice(0, 3).map(tarjeta).join('') + '\n      ' + portada.slice(y));
-
   console.log(`Episodios publicados: ${lista.length}`);
 }
 
